@@ -1,4 +1,3 @@
-using System.Numerics;
 using UnityEngine;
 
 public class SokobanManager : MonoBehaviour
@@ -25,10 +24,14 @@ public class SokobanManager : MonoBehaviour
         "#######"
     };
 
+    private Vector2Int playerStart;
+    private Vector2Int boxStart;
+    private Vector2Int targetPosition;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        BuildBoard();
     }
 
     // Update is called once per frame
@@ -49,8 +52,22 @@ public class SokobanManager : MonoBehaviour
                 //obtain the tile type from the map
                 char tile = map[row][x];
                 
-                if (tile == "#"){
+                if (tile == '#'){
                     Instantiate(wallPrefab, world, Quaternion.identity);
+                }
+
+                //if not wall, it has a floor
+                Instantiate(floorPrefab, world, Quaternion.identity);
+
+                if (tile == '@')
+                {
+                    playerStart = cell;
+                } else if (tile == '+')
+                {
+                    boxStart = cell;
+                } else if (tile == '.')
+                {
+                    targetPosition = cell;
                 }
             }
         }

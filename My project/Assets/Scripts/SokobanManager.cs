@@ -14,7 +14,7 @@ public class SokobanManager : MonoBehaviour
     //  #   wall
     //  @   player start
     //  +   box start
-    //  .   target
+    //  .   goal
     //  (space) empty floor
     public string[] map = {
         "#######",
@@ -27,7 +27,7 @@ public class SokobanManager : MonoBehaviour
     //starting positions of game objects
     private Vector2Int playerStart;
     private Vector2Int boxStart;
-    private Vector2Int targetPosition;
+    private Vector2Int goalPosition;
 
     //movable game objects
     private GameObject playerObject;
@@ -50,7 +50,7 @@ public class SokobanManager : MonoBehaviour
     }
 
     //reads the map and spawns tiles based on map
-    //remembers player, box and target locations
+    //remembers player, box and goal locations
     void BuildBoard(){
         for(int row = 0; row<map.Length; row++){
             for(int x = 0; x<map[row].Length; x++){
@@ -76,7 +76,8 @@ public class SokobanManager : MonoBehaviour
                     boxStart = cell;
                 } else if (tile == '.')
                 {
-                    targetPosition = cell;
+                    goalPosition = cell;
+                    Instantiate(goalPrefab, world, Quaternion.identity);
                 }
             }
         }

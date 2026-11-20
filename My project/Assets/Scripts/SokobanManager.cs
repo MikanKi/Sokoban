@@ -24,14 +24,23 @@ public class SokobanManager : MonoBehaviour
         "#######"
     };
 
+    //starting positions of game objects
     private Vector2Int playerStart;
     private Vector2Int boxStart;
     private Vector2Int targetPosition;
+
+    //movable game objects
+    private GameObject playerObject;
+    private GameObject boxObject;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         BuildBoard();
+
+        //initialize game objects
+        playerObject = Instantiate(playerPrefab, Vector3.zero, Quaternion.identity);
+        boxObject = Instantiate(boxPrefab, Vector3.zero, Quaternion.identity);
     }
 
     // Update is called once per frame

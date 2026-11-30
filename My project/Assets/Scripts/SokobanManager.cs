@@ -86,6 +86,34 @@ public class SokobanManager : MonoBehaviour
             }
         }
     }
+
+    //get tile
+    //if outside map, count as wall
+    char GetTile(Vector2Int cell)
+    {
+        //get current row
+        int row = map.Length - 1 - cell.y;
+
+        //if outside of map vertically
+        if(row < 0 || row > map.Length)
+        {
+            return '#';
+        }
+
+        //if outside of map horizontally
+        if(cell.x < 0 || cell.x > map[row].Length)
+        {
+            return '#';
+        }
+
+        return map[row][cell.x];
+    }
+
+    //check if cell is wall
+    bool IsWall(Vector2Int cell)
+    {
+        return GetTile(cell) == '#';
+    }
     
     // returns the wold position of cell
     Vector3 ToWorld(Vector2Int cell){
@@ -96,6 +124,6 @@ public class SokobanManager : MonoBehaviour
     void UpdateObjects()
     {
         playerObject.transform.position = ToWorld(playerPosition);
-        boxObject.trasnform.position = ToWorld(boxPosition);
+        boxObject.transform.position = ToWorld(boxPosition);
     }
 }

@@ -29,6 +29,10 @@ public class SokobanManager : MonoBehaviour
     private Vector2Int boxStart;
     private Vector2Int goalPosition;
 
+    //current game state
+    private Vector2Int playerPosition;
+    private Vector2Int boxPosition;
+
     //movable game objects
     private GameObject playerObject;
     private GameObject boxObject;
@@ -82,8 +86,16 @@ public class SokobanManager : MonoBehaviour
             }
         }
     }
-
+    
+    // returns the wold position of cell
     Vector3 ToWorld(Vector2Int cell){
         return new Vector3(cell.x,cell.y,0);
+    }
+
+    //copy data onto objects
+    void UpdateObjects()
+    {
+        playerObject.transform.position = ToWorld(playerPosition);
+        boxObject.trasnform.position = ToWorld(boxPosition);
     }
 }

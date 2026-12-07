@@ -1,4 +1,8 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class SokobanManager : MonoBehaviour
 {
@@ -32,10 +36,30 @@ public class SokobanManager : MonoBehaviour
     //current game state
     private Vector2Int playerPosition;
     private Vector2Int boxPosition;
+    private int moveCount;
+    private bool isWon;
 
     //movable game objects
     private GameObject playerObject;
     private GameObject boxObject;
+
+    //saves snapshot of each turn
+    private struct TurnState
+    {
+        public Vector2Int player;
+        public Vector2Int box;
+        public int moves;
+
+        public TurnState(Vector2Int p, Vector2Int b, int m)
+        {
+            player = p;
+            box = b;
+            moves = m;
+        }
+    }
+
+    //creates stack of each turn
+    private Stack<TurnState> history = new Stack<TurnState>();
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -45,12 +69,39 @@ public class SokobanManager : MonoBehaviour
         //initialize game objects
         playerObject = Instantiate(playerPrefab, Vector3.zero, Quaternion.identity);
         boxObject = Instantiate(boxPrefab, Vector3.zero, Quaternion.identity);
+
+        Restart();
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+        Keyboard kb = Keyboard.current;
+        if (kb == null)
+        {
+            return;
+        }
+
+        Vector2Int direction = Vector2Int.zero;
+
+        if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame)
+        {
+            direction = Vector2Int.up;
+        } else if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame)
+        {
+            direction = Vector2Int.left;
+        } else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame)
+        {
+            direction = Vector2Int.down;
+        } else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame)
+        {
+            direction = Vector2Int.right;
+        }
+
+        if(direction != Vector2Int.zero)
+        {
+            Move(direction);
+        }
     }
 
     //reads the map and spawns tiles based on map
@@ -85,6 +136,66 @@ public class SokobanManager : MonoBehaviour
                 }
             }
         }
+    }
+
+    //moves player and object positions
+    void Move(Vector2Int direction)
+    {
+        //player's nect position
+        Vector2Int nextPlayer = playerPosition + direction;
+
+        //if player runs into wall, don't move
+        if (IsWall(nextPlayer))
+        {
+            return;
+        }
+
+        //check if player is running into box
+        bool pushingBox = (nextPlayer == boxPosition);
+
+        //if box's next direction is a wall, don't move
+        if(pushingBox && IsWall(boxPosition + direction))
+        {
+            return;
+        }
+
+        //if move is valid, save state
+        history.Push(new TurnState(playerPosition, boxPosition, moveCount));
+
+        //push box
+        if (pushingBox)
+        {
+            boxPosition += direction;
+        }
+
+        //move player to next position
+        playerPosition = nextPlayer;
+        //update move count
+        moveCount++;
+        
+        //update objects with new data and check if won
+        UpdateObjects();
+        CheckWin();
+    }
+
+    void CheckWin()
+    {
+        if(boxPosition == goalPosition)
+        {
+            isWon = true;
+        }
+    }
+
+    //initialize all variables
+    public void Restart()
+    {
+        playerPosition = playerStart;
+        boxPosition = boxStart;
+        moveCount = 0;
+        isWon = false;
+        history.Clear();
+
+        UpdateObjects();
     }
 
     //get tile

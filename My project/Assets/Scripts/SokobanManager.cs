@@ -82,6 +82,22 @@ public class SokobanManager : MonoBehaviour
             return;
         }
 
+        if (kb.rKey.wasPressedThisFrame)
+        {
+            Restart();
+            return;
+        }
+
+        if (isWon)
+        {
+            return;
+        }
+
+        if (kb.zKey.wasPressedThisFrame)
+        {
+            
+        }
+
         Vector2Int direction = Vector2Int.zero;
 
         if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame)
@@ -236,5 +252,15 @@ public class SokobanManager : MonoBehaviour
     {
         playerObject.transform.position = ToWorld(playerPosition);
         boxObject.transform.position = ToWorld(boxPosition);
+    }
+
+    void OnGUI()
+    {
+        GUI.Label(new Rect(10,10,300,25), "Moves: " + moveCount);
+
+        if (isWon)
+        {
+            GUI.Label(new Rect(10,35,300,25), "You Win! Press R to Restart");
+        }
     }
 }

@@ -241,13 +241,13 @@ public class SokobanManager : MonoBehaviour
         int row = map.Length - 1 - cell.y;
 
         //if outside of map vertically
-        if(row < 0 || row > map.Length)
+        if(row < 0 || row >= map.Length)
         {
             return '#';
         }
 
         //if outside of map horizontally
-        if(cell.x < 0 || cell.x > map[row].Length)
+        if(cell.x < 0 || cell.x >= map[row].Length)
         {
             return '#';
         }
@@ -263,7 +263,21 @@ public class SokobanManager : MonoBehaviour
     
     // returns the wold position of cell
     Vector3 ToWorld(Vector2Int cell){
-        return new Vector3(cell.x,cell.y,0);
+        //get width and height of board
+        float boardWidth = map[0].Length;
+        float boardHeight = map.Length;
+
+        //calculate how much to move the board
+        float offsetX = (boardWidth - 1f)/2f;
+        float offsetY = (boardHeight - 1f)/2f;
+
+
+        //calculate the new coordinates based on the offset
+        return new Vector3(
+            cell.x - offsetX,
+            cell.y - offsetY,
+            0f
+        );
     }
 
     //copy data onto objects

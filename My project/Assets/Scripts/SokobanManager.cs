@@ -95,7 +95,8 @@ public class SokobanManager : MonoBehaviour
 
         if (kb.zKey.wasPressedThisFrame)
         {
-            
+            Undo();
+            return;
         }
 
         Vector2Int direction = Vector2Int.zero;
@@ -200,6 +201,24 @@ public class SokobanManager : MonoBehaviour
         {
             isWon = true;
         }
+    }
+
+    //undoes previous move
+    public void Undo()
+    {
+        //if no history or already won, don't undo
+        if(history.Count==0 || isWon)
+        {
+            return;
+        }
+
+        TurnState previous = history.Pop();
+
+        playerPosition = previous.player;
+        boxPosition = previous.box;
+        moveCount = previous.moves;
+
+        UpdateObjects();
     }
 
     //initialize all variables
